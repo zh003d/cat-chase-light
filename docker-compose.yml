@@ -1,0 +1,20 @@
+services:
+  cat-reward:
+    image: while0ll1/cat-reward:latest
+    # To build locally instead of pulling the published image, comment out
+    # `image:` above and uncomment the two lines below:
+    # build:
+    #   context: .
+    #   dockerfile: docker/Dockerfile
+    container_name: cat-reward
+    restart: unless-stopped
+    # Host networking is required for mDNS discovery (cat-reward.local)
+    # and for LAN UDP control of the feeder.
+    # Security: trusted LAN only. Do NOT port-forward or expose publicly.
+    network_mode: host
+    environment:
+      PORT: "8765"
+      COOLDOWN_SEC: "300"
+      HOURLY_MAX: "6"
+    volumes:
+      - ./data:/data
