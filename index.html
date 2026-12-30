@@ -1336,6 +1336,40 @@
   @media (prefers-reduced-motion:reduce){
     #exitPad,.sleep-body,.sleep-tail,.zzz{transition:none;animation:none}
   }
+
+  /* 最近战绩：首页入口复用 settings-open 行样式；弹层列表点一局回结算页 */
+  .history-sheet{width:min(640px,100%);text-align:left}
+  .history-sheet h2{margin:2px 0 4px}
+  .history-sheet .lede{font-size:13.5px;margin:0 0 10px}
+  .history-list{display:grid;gap:8px;padding-bottom:6px}
+  .history-item{
+    width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+    padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-card);
+    background:var(--card);color:var(--ink);
+  }
+  .history-item:active{transform:scale(.99)}
+  .history-item .h-main{flex:1;min-width:0}
+  .history-item .h-date{display:block;font-size:15px;font-weight:700;line-height:1.35}
+  .history-item .h-meta{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .history-item .h-feed{color:var(--amber);font-weight:700}
+  .history-item .h-catch{flex:none;text-align:right;line-height:1}
+  .history-item .h-catch b{font-size:26px;font-weight:800}
+  .history-item .h-catch span{font-size:13px;font-weight:700;color:var(--amber);margin-left:2px}
+  .history-item .h-grade{display:block;margin-top:4px;color:var(--muted);font-size:12px;font-weight:700}
+  .history-item .chev{width:16px;height:16px;flex:none;color:var(--faint)}
+  .history-empty{padding:26px 12px 30px;text-align:center;color:var(--muted);font-size:14px}
+  .history-empty svg{width:34px;height:34px;fill:var(--amber);opacity:.75;display:block;margin:0 auto 10px}
+  .history-empty small{display:block;margin-top:4px;color:var(--faint);font-size:12.5px}
+  /* 连抓徽章：金黄底、字更大，和普通 +1 拉开层级 */
+  .plus-badge.streak{
+    background:linear-gradient(180deg,#FFE9A8 0%,#FFC63D 52%,#F5B921 100%);
+    color:#4A2E00;font-size:29px;
+    box-shadow:0 10px 26px rgba(245,185,33,.5),0 3px 8px rgba(0,0,0,.38),
+      inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(160,105,0,.35);
+  }
+  .plus-badge.streak svg{fill:#C95F86}
+  #historyOpenBtn span{display:inline}   /* 窄屏也保留战绩摘要（覆盖 settings-open 的隐藏规则） */
 </style>
 </head>
 <body>
@@ -1451,6 +1485,11 @@
     <!-- Lucide arrow-up-right -->
     <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M7 7h10v10"/><path d="M7 17 17 7"/>
+    </symbol>
+    <!-- Lucide history（最近战绩） -->
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+      <path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
     </symbol>
     <!-- Lucide circle-alert -->
     <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1748,6 +1787,10 @@
         </div>
         <button type="button" class="settings-open" id="settingsOpenBtn" aria-haspopup="dialog">
           <svg aria-hidden="true"><use href="#i-sliders"/></svg>游戏设置<span>猎物 · 时长 · 声音</span>
+          <svg class="chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <button type="button" class="settings-open" id="historyOpenBtn" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#i-history"/></svg>最近战绩<span id="historySummary">暂无记录</span>
           <svg class="chev" aria-hidden="true"><use href="#i-chevron"/></svg>
         </button>
       </div>
@@ -2082,7 +2125,7 @@
 <div class="overlay report" id="endScreen" hidden>
   <div class="report-wrap">
     <div class="report-main">
-    <p class="end-kicker rise">游戏结束</p>
+    <p class="end-kicker rise" id="endKicker">游戏结束</p>
     <p class="catch-label rise">捕获</p>
     <div class="catch-hero rise d1"><strong id="statCatch">0</strong><span>只</span></div>
     <p class="catch-sub rise d1" id="catchSub">拍屏 0 次 · 命中 0 次</p>
@@ -2147,7 +2190,7 @@
     <div class="end-sub rise d4">
       <button id="heatBtn" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-trail"/></svg>捕猎轨迹</button>
       <button id="endShareBtn" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span id="endShareText">分享本局</span></button>
-      <button id="backBtn" type="button"><svg aria-hidden="true"><use href="#i-home"/></svg>回到主页</button>
+      <button id="backBtn" type="button"><svg aria-hidden="true"><use href="#i-home"/></svg><span id="backBtnText">回到主页</span></button>
     <p id="endShareFeedback" role="status" aria-live="polite"></p>
     </div>
     </div>
@@ -2183,6 +2226,21 @@
     <div class="hm-stat"><b id="statCover">0%</b><span>覆盖率</span></div>
   </div>
   <button id="saveReportBtn" type="button"><svg aria-hidden="true"><use href="#i-download"/></svg><span id="saveReportText">保存本局图片</span></button>
+</div>
+
+<!-- 最近战绩：本机保存最近十局，点一局重新进入它的结算页（无 ×，与其它弹层同一套关闭方式） -->
+<div id="historyView" class="sheet history-sheet" role="dialog" aria-modal="true" aria-labelledby="historyTitle" tabindex="-1" hidden>
+  <div class="sheet-head">
+    <div class="sheet-handle" aria-hidden="true"><i></i></div>
+  </div>
+  <h2 id="historyTitle">最近战绩</h2>
+  <p class="lede">最近十局保存在这台设备上，点一局回到它的结算页。</p>
+  <div class="history-list" id="historyList"></div>
+  <div class="history-empty" id="historyEmpty" hidden>
+    <svg aria-hidden="true"><use href="#i-paw"/></svg>
+    还没有战绩
+    <small>玩完一局，这里就会记下 TA 的成绩。</small>
+  </div>
 </div>
 
 <script>
@@ -2891,11 +2949,11 @@
           game.feedCount++;
           game.feedGrams += grams;
           feedAnim.succeed();                            // 动画完成态（已离场则静默）
-          if (lastReport && lastReport.round === round) {
+          if (lastReport && !lastReport.fromHistory && lastReport.round === round) {
             lastReport.feedCount = game.feedCount;   // 海报快照与结算行同步
             lastReport.feedGrams = game.feedGrams;
           }
-        } else if (lastReport && lastReport.round === round) {
+        } else if (lastReport && !lastReport.fromHistory && lastReport.round === round) {
           lastReport.feedCount++;
           lastReport.feedGrams += grams;
           feedAnim.succeed();
@@ -2906,7 +2964,7 @@
         /* 中转明确回复未出粮（冷却等）：算跳过，不算未确认 */
         if (r.data && r.data.error === "cooldown") noteRewardCooldown(r.data.retry_after);
         if (round === game.round) game.feedSkipped++;
-        if (lastReport && lastReport.round === round) lastReport.feedSkipped = (lastReport.feedSkipped || 0) + 1;
+        if (lastReport && !lastReport.fromHistory && lastReport.round === round) lastReport.feedSkipped = (lastReport.feedSkipped || 0) + 1;
         feedAnim.fail();
       }
     }).catch(function () {
@@ -2919,25 +2977,28 @@
         if (rewardPendingRound === round) rewardPendingRound = 0;
         /* 结算页已打开时同步刷新：确认中 → 投喂奖励 ×N / 本局未出粮 */
         if (game.mode === "ended" && round === game.round) updateFeedReport();
+        syncHistoryFeed();   // 迟到结果补回最近战绩记录
       });
   }
   /* 出粮失败（未确认成功）按局计数：结算区分「成功 / 未成功 / 未触发 / 已关闭」，
      不把触发当出粮。 */
   function noteFeedFail(round) {
     if (round === game.round) game.feedFail++;
-    if (lastReport && lastReport.round === round) lastReport.feedFail = (lastReport.feedFail || 0) + 1;
+    if (lastReport && !lastReport.fromHistory && lastReport.round === round) lastReport.feedFail = (lastReport.feedFail || 0) + 1;
   }
   function updateFeedReport() {
     var el = document.getElementById("feedReportText");
     if (!el) return;
-    var pending = rewardPendingRound !== 0 && rewardPendingRound === game.round;
+    /* 看历史记录时显示记录里的出粮结果，不被当前局计数覆盖 */
+    var src = (lastReport && lastReport.fromHistory) ? lastReport : game;
+    var pending = src === game && rewardPendingRound !== 0 && rewardPendingRound === game.round;
     el.textContent = pending ? "已触发 · 等待确认"
-      : game.feedCount ? "已确认 ×" + game.feedCount
-      : game.feedFail ? "未确认 ×" + game.feedFail
-      : !reward.enabled ? "未启用"
-      : game.feedTriggered || game.feedSkipped ? "本局跳过"
-      : "未触发";
-    el.classList.toggle("on", game.feedCount > 0);
+      : src.feedCount ? "已确认 ×" + src.feedCount
+      : src.feedFail ? "未确认 ×" + src.feedFail
+      : src === game && !reward.enabled ? "未启用"
+      : src.feedTriggered || src.feedSkipped ? "本局跳过"
+      : src === game ? "未触发" : "未启用";
+    el.classList.toggle("on", src.feedCount > 0);
   }
 
   /* ---------------- 自定义时长（0:30–60:00，最长 1 小时） ----------------
@@ -3099,7 +3160,7 @@
   var game = {
     mode: "setup",           // setup | playing | ended
     round: 0,                // 局次序号：出粮响应按局归属计数，防跨局串账
-    elapsed: 0, pounces: 0, catches: 0, feedCount: 0, feedGrams: 0, feedFail: 0, feedTriggered: 0, feedSkipped: 0,
+    elapsed: 0, pounces: 0, catches: 0, catchStreak: 0, feedCount: 0, feedGrams: 0, feedFail: 0, feedTriggered: 0, feedSkipped: 0,
     lastTouchAt: 0, lastPounceAt: -9, attractAt: 0, lastCatchAt: -99,
     taps: [],                // 本局每次拍屏 {x,y 归一化坐标, t 秒, hit 是否命中}，供结束热图
     playAr: 0.5              // 本局游戏画面宽高比，热图按此比例呈现
@@ -3387,28 +3448,54 @@
     }
   }
   function spawnCaptureEffects(p) {
-    burst(p.cx, p.cy, p.type, 30);
-    ripples.push({ x: p.cx, y: p.cy, life: 0, dur: .85, color: "rgba(246,184,204,.95)", width: 4 });
-    ripples.push({ x: p.cx, y: p.cy, life: -0.14, dur: .95, color: "rgba(140,220,255,.85)", width: 3 });
-    for (var i = 0; i < 11; i++) {
-      var a = (i / 11) * Math.PI * 2 + rand(-.3, .3), v = rand(65, 210);
-      effects.push({ kind: "star", x: p.cx, y: p.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40,
-        life: 0, dur: rand(.5, .95), r: rand(4.5, 12.5), rot: rand(0, 6),
+    var streak = p.streak || 1;
+    burst(p.cx, p.cy, p.type, 42);
+    /* 闪光芯 + 三圈错峰冲击波：先亮一下，再一圈圈扩散 */
+    effects.push({ kind: "flash", x: p.cx, y: p.cy, life: 0, dur: .38, r: Math.max(56, p.r * 3.1), type: p.type });
+    ripples.push({ x: p.cx, y: p.cy, life: 0, dur: .8, color: "rgba(246,184,204,.95)", width: 4.5 });
+    ripples.push({ x: p.cx, y: p.cy, life: -0.13, dur: .92, color: "rgba(255,214,110,.9)", width: 3.5 });
+    ripples.push({ x: p.cx, y: p.cy, life: -0.27, dur: 1.05, color: "rgba(140,220,255,.8)", width: 3 });
+    for (var i = 0; i < 16; i++) {
+      var a = (i / 16) * Math.PI * 2 + rand(-.3, .3), v = rand(70, 250);
+      effects.push({ kind: "star", x: p.cx, y: p.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 46,
+        life: 0, dur: rand(.55, 1.05), r: rand(4.5, 13.5), rot: rand(0, 6),
         vr: rand(2.2, 5.2) * (Math.random() < .5 ? -1 : 1), type: p.type });
     }
-    effects.push({ kind: "paw", x: p.cx, y: p.cy, life: 0, dur: .95, r: Math.max(30, p.r * 1.7), rot: rand(-.35, .35) });
-    spawnPlusBadge(p.cx, p.cy - p.r - 16);
+    /* 羽毛/绒毛飘散：小鸟掉羽毛、小鼠掉绒毛、飞虫掉翅膀光片，
+       慢速飘落摇摆，和星光的快迸散形成两层节奏 */
+    for (var f = 0; f < 7; f++) {
+      var fa = rand(0, Math.PI * 2), fv = rand(36, 120);
+      effects.push({ kind: "feather", x: p.cx, y: p.cy,
+        vx: Math.cos(fa) * fv, vy: Math.sin(fa) * fv - 70,
+        life: 0, dur: rand(.9, 1.5), r: rand(7, 13), rot: rand(0, 6),
+        vr: rand(1.6, 3.6) * (Math.random() < .5 ? -1 : 1),
+        phase: rand(0, 6), type: p.type });
+    }
+    /* 粉色小爱心上浮：给主人的奖励信号，连抓时多一颗 */
+    var hearts = streak >= 3 ? 4 : 3;
+    for (var h = 0; h < hearts; h++) {
+      effects.push({ kind: "heart", x: p.cx + rand(-34, 34), y: p.cy - rand(6, 30),
+        vx: rand(-16, 16), vy: rand(-78, -52),
+        life: -h * 0.12, dur: rand(.85, 1.15), r: rand(7, 11.5),
+        rot: rand(-.3, .3), phase: rand(0, 6) });
+    }
+    effects.push({ kind: "paw", x: p.cx, y: p.cy, life: 0, dur: .95, r: Math.max(32, p.r * 1.8), rot: rand(-.35, .35) });
+    effects.push({ kind: "paw", x: p.cx + rand(-46, 46), y: p.cy + rand(26, 48),
+      life: -0.18, dur: .8, r: Math.max(17, p.r * .95), rot: rand(-.5, .5) });
+    spawnPlusBadge(p.cx, p.cy - p.r - 16, streak);
   }
 
   /* “+1” 徽章（DOM 矢量层）：猎物上方弹性弹出 → 停留轻浮 →
      沿弧线飞向左上角已抓计数，缩小淡出被计数“收下”，到达时计数再轻跳一次。
      计数数字本身在拍中瞬间已即时 +1，这里只是视觉确认。 */
   var fxLayer = document.getElementById("fxLayer");
-  function spawnPlusBadge(sx, sy) {
+  function spawnPlusBadge(sx, sy, streak) {
+    sx = clamp(sx, streak >= 2 ? 86 : 58, Math.max(86, W - (streak >= 2 ? 86 : 58)));  // 贴边抓时徽章不被裁掉
     while (fxLayer.querySelectorAll(".plus-badge").length >= 6) fxLayer.querySelector(".plus-badge").remove();
     var el = document.createElement("div");
-    el.className = "plus-badge";
-    el.innerHTML = '<svg viewBox="0 0 100 100"><use href="#i-paw"/></svg><span>+1</span>';
+    el.className = "plus-badge" + (streak >= 2 ? " streak" : "");
+    el.innerHTML = '<svg viewBox="0 0 100 100"><use href="#i-paw"/></svg><span>' +
+      (streak >= 2 ? "连抓 ×" + streak : "+1") + "</span>";
     fxLayer.appendChild(el);
     var rect = hudCatchPill.getBoundingClientRect();
     var tx = rect.width ? rect.left + rect.width / 2 : 168;
@@ -3558,6 +3645,7 @@
   function drawEffects(dt) {
     for (var j = effects.length - 1; j >= 0; j--) {
       var ef = effects[j]; ef.life += dt;
+      if (ef.life < 0) continue;                       // 错峰出生，还没轮到
       var k = ef.life / ef.dur;
       if (k >= 1) { effects.splice(j, 1); continue; }
       ctx.save();
@@ -3574,6 +3662,43 @@
         ctx.globalAlpha *= .85;
         ctx.fillStyle = "#fffbf1";                       // 白色芯，星光更透亮
         drawStar(sr * .42);
+      } else if (ef.kind === "flash") {
+        var fr = ef.r * (0.35 + 0.65 * (1 - Math.pow(1 - k, 2)));
+        var fg = ctx.createRadialGradient(ef.x, ef.y, 0, ef.x, ef.y, fr);
+        var fc = TYPES[ef.type] ? TYPES[ef.type].glow : "246,184,204";
+        fg.addColorStop(0, "rgba(255,251,241," + (0.85 * (1 - k)).toFixed(3) + ")");
+        fg.addColorStop(0.45, "rgba(" + fc + "," + (0.5 * (1 - k)).toFixed(3) + ")");
+        fg.addColorStop(1, "rgba(" + fc + ",0)");
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, fr, 0, 7); ctx.fill();
+      } else if (ef.kind === "feather") {
+        var fdamp = Math.exp(-1.7 * dt);
+        ef.x += (ef.vx + Math.sin(ef.life * 7 + ef.phase) * 34) * dt;
+        ef.y += ef.vy * dt;
+        ef.vx *= fdamp; ef.vy = ef.vy * fdamp + 95 * dt;   // 轻飘飘下落
+        ctx.globalAlpha = Math.sin(Math.PI * Math.min(1, k * 1.06)) * .95;
+        ctx.translate(ef.x, ef.y); ctx.rotate(ef.rot + ef.vr * ef.life);
+        ctx.fillStyle = ef.type === "mouse" ? "rgba(255,232,170,.95)"
+          : ef.type === "bird" ? "rgba(174,230,255,.95)" : "rgba(216,241,252,.8)";
+        ctx.beginPath(); ctx.ellipse(0, 0, ef.r, ef.r * .42, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = "rgba(255,251,241,.8)"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-ef.r * .85, 0); ctx.lineTo(ef.r * .95, 0); ctx.stroke();
+      } else if (ef.kind === "heart") {
+        ef.x += (ef.vx + Math.sin(ef.life * 5.5 + ef.phase) * 20) * dt;
+        ef.y += ef.vy * dt;
+        var hpop = k < .2 ? 0.4 + 0.6 * (k / .2) : 1;
+        ctx.globalAlpha = Math.sin(Math.PI * Math.pow(k, .75)) * .96;
+        ctx.translate(ef.x, ef.y); ctx.rotate(ef.rot + Math.sin(ef.life * 4 + ef.phase) * .16);
+        ctx.scale(hpop, hpop);
+        ctx.fillStyle = "#F28BB4";
+        var hr = ef.r;
+        ctx.beginPath();
+        ctx.moveTo(0, hr * .85);
+        ctx.bezierCurveTo(-hr * 1.25, hr * .1, -hr * .72, -hr * .95, 0, -hr * .34);
+        ctx.bezierCurveTo(hr * .72, -hr * .95, hr * 1.25, hr * .1, 0, hr * .85);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,251,241,.85)";
+        ctx.beginPath(); ctx.arc(-hr * .34, -hr * .3, hr * .2, 0, 7); ctx.fill();
       } else if (ef.kind === "paw") {
         var pop = k < .22 ? 0.55 + (k / .22) * 0.55 : 1.1 - (k - .22) * 0.12;
         ctx.globalAlpha = (k < .6 ? .92 : .92 * (1 - (k - .6) / .4));
@@ -3674,13 +3799,30 @@
       ctx.fillStyle = "rgba(246,184,204,.92)";
       ctx.beginPath(); ctx.ellipse(r * .45, r * .2, r * .48, r * .42, -.4, 0, 7); ctx.fill();
     }
-    // 大眼睛 + 腮红
-    ctx.fillStyle = "rgba(255,158,187,.55)";
+    // 大眼睛 + 腮红；被抓时换 X 眼 + 吐舌头，挣扎阶段闪白
+    ctx.fillStyle = p.state === "caught" ? "rgba(255,158,187,.85)" : "rgba(255,158,187,.55)";
     ctx.beginPath(); ctx.ellipse(r * .42, r * .34, r * .24, r * .15, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = "rgba(8,14,26,.92)";
-    ctx.beginPath(); ctx.arc(r * .66, -r * .2, Math.max(2.8, r * .17), 0, 7); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,.95)";
-    ctx.beginPath(); ctx.arc(r * .71, -r * .26, Math.max(1.2, r * .07), 0, 7); ctx.fill();
+    if (p.state === "caught") {
+      ctx.strokeStyle = "rgba(8,14,26,.92)"; ctx.lineWidth = Math.max(2.6, r * .13);
+      ctx.lineCap = "round";
+      var ex = r * .66, ey = -r * .2, es = Math.max(4, r * .2);
+      ctx.beginPath();
+      ctx.moveTo(ex - es, ey - es); ctx.lineTo(ex + es, ey + es);
+      ctx.moveTo(ex + es, ey - es); ctx.lineTo(ex - es, ey + es);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(242,139,180,.95)";       // 小舌头
+      ctx.beginPath(); ctx.ellipse(r * .78, r * .3, r * .16, r * .22, .25, 0, 7); ctx.fill();
+      if (p.t < 0.22) {                                // 拍中瞬间闪白
+        ctx.globalAlpha = p.alpha * (1 - p.t / 0.22) * .75;
+        ctx.fillStyle = "#fffbf1";
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 1.1, r * .94, 0, 0, 7); ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = "rgba(8,14,26,.92)";
+      ctx.beginPath(); ctx.arc(r * .66, -r * .2, Math.max(2.8, r * .17), 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.95)";
+      ctx.beginPath(); ctx.arc(r * .71, -r * .26, Math.max(1.2, r * .07), 0, 7); ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -3872,13 +4014,32 @@
       rustle(0.19, .3 / pitch, x, pitch);
       tone(rand(7200, 8400) * pitch, rand(9800, 11000) * pitch, .09 / pitch, .035, "sine", x, .03);
     }
-    else if (kind === "caught") {                            // 成功序列：猎物短鸣 → 上行小铃铛
-      tone(rand(7600, 8800) * pitch, rand(4200, 5000) * pitch, .16, .065, "sine", x);
-      tone(rand(6800, 7800) * pitch, rand(4600, 5400) * pitch, .13, .045, "sine", x, .14);
-      rustle(0.18, .28, x, pitch);
-      bell(2349, .16, .05, x);                               // D7
-      bell(3136, .3, .045, x);                               // G7
-      bell(3951, .46, .028, x);                              // B7 轻收尾
+    else if (kind === "caught") {
+      /* 成功序列分四层：拍中闷响 → 猎物叫声（分种类）→ 铃铛琶音 →
+         星光滑音收尾。连抓（10 秒内再抓）每连一档琶音升一个半音、
+         多一颗铃，听得出越抓越顺；增益都压在压缩器之下不爆音。 */
+      var streak = Math.min((p && p.streak) || 1, 5);
+      var lift = Math.pow(2, (streak - 1) / 12);
+      tone(250, 72, .2, .15, "sine", x);                     // 爪子拍实的闷响
+      rustle(0.2, .3, x, pitch);                             // 挣扎窸窣
+      if (p && p.type === "bird") {                          // 小鸟：受惊啾啾三连
+        [0, .11, .22].forEach(function (d, i) {
+          var bf = rand(4300, 5000) * pitch;
+          tone(bf, bf * rand(1.3, 1.5), .09, .05 - i * .009, "sine", x, d);
+        });
+      } else if (p && p.type === "insect") {                 // 飞虫：嗡鸣滑落
+        tone(rand(950, 1150) * pitch, 320 * pitch, .34, .045, "triangle", x);
+        tone(rand(1900, 2200) * pitch, 640 * pitch, .3, .02, "triangle", x, .02);
+      } else {                                               // 小鼠：细鸣两声
+        tone(rand(7600, 8800) * pitch, rand(4200, 5000) * pitch, .16, .065, "sine", x);
+        tone(rand(6800, 7800) * pitch, rand(4600, 5400) * pitch, .13, .045, "sine", x, .14);
+      }
+      var notes = [2349, 3136, 3951, 4699, 6272];            // D7 G7 B7 D8 G8
+      var count = Math.min(3 + streak - 1, notes.length);
+      for (var ni = 0; ni < count; ni++)
+        bell(notes[ni] * lift, .16 + ni * .13, .052 - ni * .007, x);
+      tone(5200 * lift, 9900 * lift, .3, .018, "sine", x, .16 + count * .13);  // 星光滑音
+      if (streak >= 2) bellCluster(x, .55, 4);               // 连抓再撒一串叮铃铃
     }
   }
 
@@ -3920,14 +4081,18 @@
     });
     if (best) {
       if (tapRec) tapRec.hit = true;
+      /* 连抓：距上次捕获 10 秒内再抓算连上，徽章与铃声随之升级 */
+      game.catchStreak = (game.catches > 0 && game.elapsed - game.lastCatchAt <= 10)
+        ? game.catchStreak + 1 : 1;
       game.catches++; game.lastCatchAt = game.elapsed;
       hudCatch(true);                                    // HUD 计数即时 +1 并轻跳
-      burst(best.x, best.y, best.type, 10);            // 拍中瞬间的小火花，迸散在挣扎后
+      burst(best.x, best.y, best.type, 18);            // 拍中瞬间火花，迸散在挣扎后
+      ripples.push({ x: x, y: y, life: 0, dur: .6, color: "rgba(255,214,110,.95)", width: 4 });
       best.vx = best.vy = 0; best.cx = best.x; best.cy = best.y;
-      best.caughtStage = 0; best.tremble = 0;
+      best.caughtStage = 0; best.tremble = 0; best.streak = game.catchStreak;
       setState(best, "caught", 1.05);
       cue("caught", best, true);
-      if (navigator.vibrate) navigator.vibrate(18);
+      if (navigator.vibrate) navigator.vibrate(game.catchStreak >= 3 ? [16, 40, 26] : 18);
       maybeRewardFeed(best.x, best.y);   // 投喂奖励：概率判定 + 冷却，失败静默
       // 旁边的猎物受惊逃开
       preys.forEach(function (p) {
@@ -4377,7 +4542,7 @@
   /* 历史最佳（捕获数）存 localStorage；同一局只结算一次，破纪录标注 */
   var BEST_KEY = "cat-chase-light:best:v1";
   function settleBest(round, catches) {
-    if (lastReport && lastReport.round === round && typeof lastReport.best === "number")
+    if (lastReport && !lastReport.fromHistory && lastReport.round === round && typeof lastReport.best === "number")
       return { best: lastReport.best, record: !!lastReport.record };
     var prev = 0;
     try { prev = parseInt(window.localStorage && window.localStorage.getItem(BEST_KEY), 10) || 0; }
@@ -4390,23 +4555,191 @@
     return { best: best, record: prev > 0 && catches > prev };
   }
 
-  function renderReport() {
+  /* 最近战绩：每局结算时把重建结算页所需的全部数据存进 localStorage，
+     只保留最近十局（新局在前）。存的是归一化拍屏坐标与计数，不含任何
+     账号/设备信息；存储不可用或超配额时静默降级，绝不影响游戏本身。
+     出粮确认可能晚于结算返回，syncHistoryFeed 把迟到结果补回对应记录。 */
+  var HISTORY_KEY = "cat-chase-light:history:v1";
+  var HISTORY_MAX = 10;
+  function loadHistory() {
+    try {
+      var raw = window.localStorage && window.localStorage.getItem(HISTORY_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) return [];
+      return list.filter(function (r) { return r && typeof r.endedAt === "number"; })
+                 .slice(0, HISTORY_MAX);
+    } catch (err) { return []; }
+  }
+  function saveHistoryList(list) {
+    list = list.slice(0, HISTORY_MAX);
+    while (true) {
+      try {
+        if (window.localStorage) window.localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+        return list;
+      } catch (err) {
+        if (list.length <= 1) return list;      // 配额实在不够就放弃，不报错
+        list = list.slice(0, list.length - 1);  // 超配额先丢最旧一局再试
+      }
+    }
+  }
+  function saveHistoryRecord(data) {
+    if (data.historyId) return data.historyId;  // 同一局只存一次
+    var rec = {
+      id: data.endedAt + "-" + data.round,
+      endedAt: data.endedAt, round: data.round,
+      elapsed: Math.round(data.elapsed * 10) / 10,
+      catches: data.catches, ar: Math.round(data.ar * 10000) / 10000,
+      taps: (data.taps || []).map(function (t) {
+        return { x: Math.round(t.x * 1000) / 1000, y: Math.round(t.y * 1000) / 1000,
+                 t: Math.round((t.t || 0) * 10) / 10, hit: !!t.hit };
+      }),
+      feedCount: data.feedCount || 0, feedGrams: data.feedGrams || 0,
+      feedFail: data.feedFail || 0, feedTriggered: data.feedTriggered || 0,
+      feedSkipped: data.feedSkipped || 0,
+      modeName: data.modeName, best: data.best, record: !!data.record,
+      showGrade: !!data.showGrade, gradeLetter: data.grade ? data.grade.letter : ""
+    };
+    var list = loadHistory().filter(function (r) { return r.id !== rec.id; });
+    list.unshift(rec);
+    saveHistoryList(list);
+    renderHistoryList();
+    return rec.id;
+  }
+  /* 迟到的出粮结果补回本局记录（结算页可能已经关了，战绩里要对得上） */
+  function syncHistoryFeed() {
+    if (!lastReport || lastReport.fromHistory || !lastReport.historyId) return;
+    var list = loadHistory(), changed = false;
+    list.forEach(function (r) {
+      if (r.id !== lastReport.historyId) return;
+      ["feedCount", "feedGrams", "feedFail", "feedTriggered", "feedSkipped"].forEach(function (k) {
+        if (r[k] !== lastReport[k]) { r[k] = lastReport[k]; changed = true; }
+      });
+    });
+    if (changed) { saveHistoryList(list); renderHistoryList(); }
+  }
+  function fmtHistoryDate(ts) {
+    var d = new Date(ts), now = new Date();
+    var hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    var dayMs = 86400000;
+    var startOf = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var diff = Math.round((startOf(now) - startOf(d)) / dayMs);
+    if (diff === 0) return "今天 " + hm;
+    if (diff === 1) return "昨天 " + hm;
+    var md = (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
+    return d.getFullYear() === now.getFullYear() ? md : d.getFullYear() + "年" + md;
+  }
+  function renderHistoryList() {
+    var list = loadHistory();
+    var summary = document.getElementById("historySummary");
+    if (summary) {
+      if (!list.length) summary.textContent = "暂无记录";
+      else {
+        var best = Math.max.apply(null, list.map(function (r) { return r.catches || 0; }));
+        summary.textContent = "最近 " + list.length + " 局 · 最佳 " + best + " 只";
+      }
+    }
+    var box = document.getElementById("historyList");
+    var empty = document.getElementById("historyEmpty");
+    if (!box || !empty) return;
+    empty.hidden = list.length > 0;
+    box.innerHTML = "";
+    list.forEach(function (r) {
+      var taps = r.taps || [];
+      var hits = taps.filter(function (t) { return t.hit; }).length;
+      var rate = taps.length ? Math.round(hits / taps.length * 100) + "%" : "—";
+      var meta = (r.modeName || "自定义") + " · " + fmtDurCn(r.elapsed || 0) +
+                 " · 拍屏 " + taps.length + " 次 · 命中率 " + rate;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "history-item";
+      btn.setAttribute("aria-label", fmtHistoryDate(r.endedAt) + "，捕获 " + (r.catches || 0) + " 只，查看结算");
+      btn.innerHTML =
+        '<span class="h-main"><span class="h-date"></span>' +
+        '<span class="h-meta"></span></span>' +
+        '<span class="h-catch"><b></b><span>只</span>' +
+        (r.showGrade && r.gradeLetter ? '<span class="h-grade">评级 ' + r.gradeLetter + "</span>" : "") +
+        "</span>" +
+        '<svg class="chev" aria-hidden="true"><use href="#i-chevron"/></svg>';
+      btn.querySelector(".h-date").textContent = fmtHistoryDate(r.endedAt);
+      var metaEl = btn.querySelector(".h-meta");
+      metaEl.textContent = meta;
+      if (r.feedCount) {
+        var feed = document.createElement("span");
+        feed.className = "h-feed";
+        feed.textContent = " · 已出粮 ×" + r.feedCount;
+        metaEl.appendChild(feed);
+      }
+      btn.querySelector(".h-catch b").textContent = r.catches || 0;
+      btn.addEventListener("click", function () { openHistoryRecord(r); });
+      box.appendChild(btn);
+    });
+  }
+  /* 从战绩重进结算页：复用同一套渲染，数据来自记录而非当前 game，
+     不重新结算最佳、不重复存记录；返回键回到战绩列表。 */
+  function openHistoryRecord(r) {
+    window.Sheets.close();
     cancelHeatAnim();
+    setupEl.hidden = true;
+    endEl.hidden = false;
+    endEl.scrollTop = 0;
+    game.mode = "ended";
+    renderReportData({
+      taps: r.taps || [], ar: r.ar || 0.5, elapsed: r.elapsed || 0,
+      round: r.round || 0, catches: r.catches || 0,
+      feedCount: r.feedCount || 0, feedGrams: r.feedGrams || 0,
+      feedFail: r.feedFail || 0, feedTriggered: r.feedTriggered || 0,
+      feedSkipped: r.feedSkipped || 0, modeName: r.modeName || "自定义",
+      best: r.best || 0, record: !!r.record,
+      endedAt: r.endedAt, historyId: r.id, fromHistory: true
+    });
+  }
+
+  function renderReport() {
     var ar = clamp(game.playAr || (H ? W / H : 0.5), 0.3, 2.4);
-    var taps = game.taps;
-    var an = analyzeTaps(taps, ar);
-    var grade = gradeFor(an);
     var bestInfo = settleBest(game.round, game.catches);
-    var showGrade = game.elapsed >= 60 && an.n >= 10 && an.hits > 0;
-    var zeroKind = an.n === 0 ? (game.elapsed < 15 ? "quick" : "full")
-                 : an.hits === 0 ? "miss" : null;
     var modeKey = matchedPreset();
-    lastReport = { taps: taps, ar: ar, analysis: an, elapsed: game.elapsed, round: game.round,
+    var data = { taps: game.taps, ar: ar, elapsed: game.elapsed, round: game.round,
                    catches: game.catches, feedCount: game.feedCount, feedGrams: game.feedGrams,
                    feedFail: game.feedFail, feedTriggered: game.feedTriggered,
-                   feedSkipped: game.feedSkipped, showGrade: showGrade, zeroKind: zeroKind,
+                   feedSkipped: game.feedSkipped,
                    modeName: modeKey ? PRESETS[modeKey].name : "自定义",
-                   grade: grade, best: bestInfo.best, record: bestInfo.record };
+                   best: bestInfo.best, record: bestInfo.record,
+                   endedAt: Date.now(), fromHistory: false,
+                   historyId: (lastReport && !lastReport.fromHistory &&
+                               lastReport.round === game.round) ? lastReport.historyId : null };
+    /* 先算评级再存记录，战绩列表要直接显示评级字母 */
+    var an0 = analyzeTaps(data.taps, ar);
+    data.showGrade = data.elapsed >= 60 && an0.n >= 10 && an0.hits > 0;
+    data.grade = gradeFor(an0);
+    data.historyId = saveHistoryRecord(data);
+    renderReportData(data);
+  }
+
+  /* 结算页渲染：本局与历史记录共用。data 携带全部字段，
+     这里只负责分析与上屏，不读当前 game 的计数。 */
+  function renderReportData(data) {
+    cancelHeatAnim();
+    var ar = clamp(data.ar || 0.5, 0.3, 2.4);
+    var taps = data.taps || [];
+    var an = analyzeTaps(taps, ar);
+    var grade = gradeFor(an);
+    var bestInfo = { best: data.best || 0, record: !!data.record };
+    var showGrade = data.elapsed >= 60 && an.n >= 10 && an.hits > 0;
+    var zeroKind = an.n === 0 ? (data.elapsed < 15 ? "quick" : "full")
+                 : an.hits === 0 ? "miss" : null;
+    lastReport = { taps: taps, ar: ar, analysis: an, elapsed: data.elapsed, round: data.round,
+                   catches: data.catches, feedCount: data.feedCount, feedGrams: data.feedGrams,
+                   feedFail: data.feedFail, feedTriggered: data.feedTriggered,
+                   feedSkipped: data.feedSkipped, showGrade: showGrade, zeroKind: zeroKind,
+                   modeName: data.modeName, grade: grade,
+                   best: bestInfo.best, record: bestInfo.record,
+                   endedAt: data.endedAt, historyId: data.historyId || null,
+                   fromHistory: !!data.fromHistory };
+    document.getElementById("statCatch").textContent = data.catches;
+    document.getElementById("endKicker").textContent = data.fromHistory
+      ? fmtHistoryDate(data.endedAt) + " · 游戏记录" : "游戏结束";
+    document.getElementById("backBtnText").textContent =
+      data.fromHistory ? "返回战绩" : "回到主页";
+    updateFeedReport();
     /* 结算：数据优先；评级只在足时足样本时小字出现，短局不评级 */
     document.getElementById("gradeAux").hidden = !showGrade;
     var zeroState = document.getElementById("zeroState");
@@ -4438,11 +4771,11 @@
     document.getElementById("honorDesc").textContent = an.honorDesc;
     document.getElementById("catchSub").textContent =
       "拍屏 " + an.n + " 次 · 命中 " + an.hits + " 次";
-    document.getElementById("statDur").textContent = fmtDurCn(game.elapsed);
+    document.getElementById("statDur").textContent = fmtDurCn(data.elapsed);
     document.getElementById("statHitRate").textContent =
       an.n ? Math.round(an.rate * 100) + "%" : "—";
     var bestLine = document.getElementById("bestLine");
-    bestLine.hidden = !(game.catches > 0 && bestInfo.best > 0);
+    bestLine.hidden = !(data.catches > 0 && bestInfo.best > 0);
     bestLine.classList.toggle("record", bestInfo.record);
     document.getElementById("bestText").innerHTML = bestInfo.record
       ? "新纪录 · 历史最佳 <b>" + bestInfo.best + " 只</b>"
@@ -4575,7 +4908,7 @@
       g.fillStyle = cream; g.fillRect(0, 0, PW, PH);
       g.textBaseline = "middle";
       /* 顶部小字 + 真实日期 + 细分隔线（无二维码、无链接） */
-      var now = new Date();
+      var now = lastReport.endedAt ? new Date(lastReport.endedAt) : new Date();
       var dateStr = now.getFullYear() + "." +
         String(now.getMonth() + 1).padStart(2, "0") + "." +
         String(now.getDate()).padStart(2, "0");
@@ -4906,6 +5239,8 @@
     if (settings.customTime) settings.seconds = settings.customSeconds;   // 自定义时长以弹层里确定的值为准
     resize();                                          // 确保画布尺寸与当前窗口一致
     game.mode = "playing"; game.elapsed = 0; game.pounces = 0; game.catches = 0;
+    game.catchStreak = 0;
+    if (lastReport && lastReport.fromHistory) lastReport = null;
     game.round++;                              // 新局次：上一局在途出粮响应不再计入本局
     game.feedCount = 0; game.feedGrams = 0; game.feedFail = 0; game.feedTriggered = 0; game.feedSkipped = 0;
     game.lastTouchAt = 0; game.attractAt = 0; game.lastCatchAt = -99;
@@ -4996,11 +5331,21 @@
       onClose: cancelHeatAnim
     });
   });
+  document.getElementById("historyOpenBtn").addEventListener("click", function () {
+    renderHistoryList();
+    window.Sheets.open("historyView", this);
+  });
+  renderHistoryList();   // 首页入口摘要（最近几局 / 最佳）
   document.getElementById("startBtn").addEventListener("click", startGame);
   document.getElementById("againBtn").addEventListener("click", startGame);
   document.getElementById("backBtn").addEventListener("click", function () {
     cancelHeatAnim();
+    var fromHistory = !!(lastReport && lastReport.fromHistory);
     endEl.hidden = true; setupEl.hidden = false; game.mode = "setup";
+    if (fromHistory) {
+      renderHistoryList();
+      window.Sheets.open("historyView", document.getElementById("historyOpenBtn"));
+    }
   });
 
   document.addEventListener("visibilitychange", function () {
@@ -5054,6 +5399,8 @@
     fsActive: fsActive, fsSupported: fsSupported, isPseudoFs: function () { return pseudoFs; },
     isEmbedded: isEmbedded, getFrameCount: function () { return frameCount; },
     missBell: missBell, bellCluster: bellCluster, ambientBellTick: ambientBellTick,
+    getHistory: loadHistory, openHistoryRecord: openHistoryRecord,
+    getLastReport: function () { return lastReport; },
     requestWakeLock: requestWakeLock, releaseWakeLock: releaseWakeLock,
     getWakeLock: function () { return wakeLock; },
     getNoSleepState: function () {
